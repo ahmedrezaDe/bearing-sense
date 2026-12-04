@@ -1,0 +1,367 @@
+:root {
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --ink: #14181f;
+  --ink-soft: #5a6270;
+  --rule: #d5d9e0;
+  --outer: #d1495b;
+  --inner: #2e86ab;
+  --ball: #c9861f;
+  --cage: #6c757d;
+  --ok: #2f8f5b;
+  --font: "Instrument Sans", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.5;
+}
+a {
+  color: var(--inner);
+}
+:focus-visible {
+  outline: 3px solid var(--inner);
+  outline-offset: 2px;
+}
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.head {
+  padding-top: 2.25rem;
+  padding-bottom: 1.25rem;
+}
+.head h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.head p {
+  margin: 0.7rem 0 0;
+  max-width: 68ch;
+  color: var(--ink-soft);
+  font-size: 1.08rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* Inputs */
+.inputs {
+  min-width: 0;
+}
+.inputs fieldset {
+  min-width: 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  margin: 0 0 1.25rem;
+  padding: 0.6rem 0 0;
+}
+legend {
+  font-weight: 700;
+  font-stretch: 85%;
+  font-size: 1.1rem;
+  padding: 0 0.5rem 0 0;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.93rem;
+  margin-bottom: 0.7rem;
+}
+.field output {
+  font-weight: 600;
+  color: var(--ink);
+}
+.field-label {
+  font-size: 0.93rem;
+  margin: 0.4rem 0 0.3rem;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 0.75rem;
+}
+input[type="number"],
+select {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  padding: 0.42rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  accent-color: var(--ink);
+}
+input[type="file"] {
+  font: inherit;
+  font-size: 0.9rem;
+}
+.seg {
+  display: flex;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 0.2rem 0 0.8rem;
+}
+.seg button {
+  flex: 1;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 0.45rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.seg button[aria-selected="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.faults {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.7rem;
+}
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.radio input {
+  accent-color: var(--ink);
+}
+button.quiet {
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+.small {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin: 0.6rem 0 0;
+}
+
+/* Output */
+.out {
+  min-width: 0;
+}
+.freqs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 1.25rem;
+}
+.freqs > div {
+  padding: 0.6rem 0.6rem 0.6rem 0.75rem;
+  border-left: 4px solid var(--c);
+  display: flex;
+  flex-direction: column;
+}
+.fk {
+  font-weight: 700;
+  font-stretch: 85%;
+}
+.fs,
+.freqs small {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.freqs b {
+  font-size: 1.35rem;
+  font-stretch: 85%;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-left: 8px solid var(--c);
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.verdict.err {
+  --c: var(--ink-soft);
+}
+.v-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 700;
+  font-stretch: 80%;
+  line-height: 1.1;
+  color: var(--c);
+}
+.v-evidence {
+  margin: 0.45rem 0 0.3rem;
+  font-weight: 600;
+}
+.v-body,
+.v-kurt {
+  margin: 0.3rem 0 0;
+  color: var(--ink-soft);
+  max-width: 75ch;
+}
+
+figure {
+  margin: 0 0 1rem;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.7rem 0.7rem 0.2rem;
+}
+figcaption {
+  font-weight: 700;
+  font-stretch: 85%;
+  margin-bottom: 0.2rem;
+}
+figcaption span {
+  font-weight: 400;
+  font-stretch: 100%;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  margin-left: 0.4rem;
+}
+figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.trace {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.grid {
+  stroke: var(--rule);
+}
+.tick {
+  font-size: 11px;
+  fill: var(--ink-soft);
+  font-family: var(--font);
+}
+.ty {
+  text-anchor: end;
+}
+.tx {
+  text-anchor: middle;
+}
+.shade {
+  fill: #e6eef6;
+}
+.cursor {
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  opacity: 0.9;
+}
+.clabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-family: var(--font);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  text-align: left;
+  font-weight: 700;
+  font-stretch: 85%;
+  font-size: 1.1rem;
+  padding-bottom: 0.4rem;
+}
+th,
+td {
+  text-align: right;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+thead th {
+  font-weight: 500;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+th[scope="row"],
+thead th:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+#scores {
+  overflow-x: auto;
+}
+
+.foot {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  padding-bottom: 2.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.foot p {
+  max-width: 85ch;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .freqs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.keys {
+  display: inline-flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-left: 0.6rem;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-size: 0.85rem;
+}
+.keys span::before {
+  content: "";
+  display: inline-block;
+  width: 0.9rem;
+  border-top: 2px dashed currentColor;
+  vertical-align: middle;
+  margin-right: 0.3rem;
+}
