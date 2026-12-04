@@ -56,9 +56,14 @@ const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const f1 = (v: number) => v.toFixed(1);
 
 document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
-  <header class="wrap head">
-    <h1>Bearing Sense</h1>
-    <p>Find a damaged rolling bearing from its vibration. Enter the bearing and shaft speed, then simulate a fault or upload a measurement, and envelope analysis shows which part of the bearing is failing.</p>
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>Bearing Sense</h1>
+        <p>Find a damaged rolling bearing from its vibration. Enter the bearing and shaft speed, then simulate a fault or upload a measurement, and envelope analysis shows which part of the bearing is failing.</p>
+      </div>
+      <div id="art" class="art" role="img" aria-label="Cross-section of the bearing, with the failing part highlighted"></div>
+    </div>
   </header>
 
   <main class="wrap layout">
@@ -250,6 +255,64 @@ function plot(
   el.innerHTML = s;
 }
 
+
+/* ---------- the bearing, drawn from the entered geometry ---------- */
+
+let introDone = false;
+
+function annulus(r1: number, r2: number) {
+  const ring = (r: number, sweep: number) => `M${r},0A${r},${r} 0 1 ${sweep} ${-r},0A${r},${r} 0 1 ${sweep} ${r},0Z`;
+  return `${ring(r2, 0)}${ring(r1, 1)}`;
+}
+
+function drawBearing(g: BearingGeometry, verdict: string) {
+  const Rp = g.pitchDiameter / 2;
+  const rb = g.ballDiameter / 2;
+  const t = 0.6 * g.ballDiameter; // race thickness
+  const rOutOut = Rp + rb + t;
+  const k = 156 / rOutOut;
+  const outerIn = (Rp + rb) * k;
+  const outerOut = rOutOut * k;
+  const innerOut = (Rp - rb) * k;
+  const innerIn = (Rp - rb - t) * k;
+  const n = Math.max(3, Math.round(g.n));
+  const br = rb * k;
+  const label = g.name.split(" (")[0].toUpperCase();
+  const textR = (outerIn + outerOut) / 2;
+  const fs = Math.max(9, Math.min(15, (outerOut - outerIn) * 0.46));
+
+  const balls = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const bad = verdict === "ball" && i === 0;
+    return `<circle class="ball${bad ? " bad" : ""}" cx="${(Rp * k * Math.cos(a)).toFixed(2)}" cy="${(Rp * k * Math.sin(a)).toFixed(2)}" r="${br.toFixed(2)}"/>`;
+  }).join("");
+
+  // a small spall mark where the fault sits
+  const spall = (r: number, deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return `<circle class="spall" cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a)).toFixed(1)}" r="5"/>`;
+  };
+  const mark =
+    verdict === "outer" ? spall((outerIn + outerOut) / 2, -42) : verdict === "inner" ? spall((innerIn + innerOut) / 2, 128) : "";
+
+  document.querySelector("#art")!.innerHTML = `<svg viewBox="-180 -180 360 360" aria-hidden="true">
+    <defs>
+      <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".5" stop-color="#c6ced2"/><stop offset="1" stop-color="#e7ebed"/></linearGradient>
+      <linearGradient id="ballsteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#aab4ba"/></linearGradient>
+      <path id="ringtext" d="M${-textR},0A${textR},${textR} 0 1 1 ${textR},0A${textR},${textR} 0 1 1 ${-textR},0" />
+    </defs>
+    <path class="race${verdict === "outer" ? " bad" : ""}" fill-rule="evenodd" d="${annulus(outerIn, outerOut)}"/>
+    <path class="race${verdict === "inner" ? " bad" : ""}" fill-rule="evenodd" d="${annulus(innerIn, innerOut)}"/>
+    <g class="turn${introDone ? "" : " go"}">
+      <circle class="cage" r="${(Rp * k).toFixed(2)}"/>
+      ${balls}
+    </g>
+    <text class="stamp" font-size="${fs.toFixed(1)}"><textPath href="#ringtext" startOffset="25%" text-anchor="middle">${label}</textPath></text>
+    ${mark}
+  </svg>`;
+  introDone = true;
+}
+
 /* ---------- render ---------- */
 
 function freqTable(f: DefectFrequencies) {
@@ -317,6 +380,7 @@ function render() {
   }
   const f = defectFrequencies(state.geometry, state.rpm);
   $("#freqs").innerHTML = freqTable(f);
+  drawBearing(state.geometry, "none");
 
   let x: Float64Array, fs: number;
   if (state.source === "sim") {
@@ -334,6 +398,7 @@ function render() {
   if (4 * f.bpfi > fs / 2) return error("The shaft is too fast for this sample rate: the defect harmonics would lie above half the sample rate.");
 
   const d = diagnose(x, fs, f, state.band);
+  drawBearing(state.geometry, d.verdict);
   $("#verdict").innerHTML = verdictCard(d, f);
   $("#scores").innerHTML = scoreTable(d);
 
