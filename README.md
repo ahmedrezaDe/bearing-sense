@@ -2,7 +2,7 @@
 
 **Find a damaged rolling bearing from its vibration, in the browser.** Enter the bearing geometry and shaft speed, then simulate a fault or upload a real accelerometer recording. Envelope analysis shows which part of the bearing is failing: the outer race, the inner race or a rolling element.
 
-**Live app:** _link added after deployment_
+**Live app:** [bearing-sense-xi.vercel.app](https://bearing-sense-xi.vercel.app)
 
 ## The problem
 
